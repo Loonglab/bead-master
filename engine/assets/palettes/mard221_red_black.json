@@ -1,0 +1,9 @@
+{
+  "name": "MARD 221 红黑限定",
+  "source": "https://www.pixel-beads.com/zh/mard-bead-color-chart",
+  "note": "HEX values are display references; physical beads and batches may differ.",
+  "colors": [
+    {"code": "F5", "hex": "#E7002F"},
+    {"code": "H7", "hex": "#000000"}
+  ]
+}

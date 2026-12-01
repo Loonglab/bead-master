@@ -118,6 +118,20 @@ function setFile(file) {
   generateButton.disabled = false;
 }
 
+$("trySample").addEventListener("click", async () => {
+  const generation = state.generationId;
+  try {
+    const response = await fetch("./assets/bead-master-icon.png");
+    if (!response.ok) throw new Error();
+    const image = await response.blob();
+    if (state.generationId === generation) {
+      setFile(new File([image], "拼豆大师示例.png", { type: "image/png" }));
+    }
+  } catch {
+    toast("示例图加载失败，请重试或选择自己的图片。");
+  }
+});
+
 input.addEventListener("change", () => setFile(input.files && input.files[0]));
 dropzone.addEventListener("dragover", (event) => event.preventDefault());
 dropzone.addEventListener("drop", (event) => {

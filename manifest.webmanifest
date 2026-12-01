@@ -1,0 +1,9 @@
+{
+  "name": "拼豆大师",
+  "short_name": "拼豆大师",
+  "description": "将图片转为 MARD 221 迷你拼豆施工图与配色用量表。",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#eff8ff",
+  "theme_color": "#06275e"
+}

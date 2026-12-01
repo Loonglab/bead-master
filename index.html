@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#073b83" />
+    <meta name="description" content="拼豆大师 · MARD 221 迷你拼豆施工图生成器" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./viewer.css" />
+    <title>拼豆大师</title>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <div class="brand-line">
+          <img class="brand-mark" src="./assets/bead-master-icon.png" alt="拼豆大师图标" />
+          <p class="eyebrow">MARD 221 · 2.6MM MINI BEADS</p>
+        </div>
+        <h1>拼豆大师</h1>
+        <p>上传一张图片，自动匹配 MARD 色号，并生成清晰的施工图与用豆清单。</p>
+      </header>
+
+      <section class="panel upload-panel" id="uploadPanel">
+        <div class="section-head"><span>01</span><div><b>选择图片</b><small>PNG、JPG、WebP、BMP，建议主体清晰</small></div></div>
+        <label class="dropzone" id="dropzone" for="fileInput">
+          <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,.bmp" />
+          <img id="sourcePreview" alt="图片预览" hidden />
+          <div class="drop-copy" id="dropCopy"><strong>＋</strong><b>从相册选择图片</b><small>也可拖入图片</small></div>
+        </label>
+        <p class="file-name" id="fileName" hidden></p>
+      </section>
+
+      <section class="panel settings-panel" id="settingsPanel" aria-disabled="true">
+        <div class="section-head"><span>02</span><div><b>图纸设置</b><small>智能模式会尽量用最小规格保留细节</small></div></div>
+        <div class="control-block">
+          <div class="field-label"><b>规格</b><small id="sizeHint">默认成品不超过 35cm</small></div>
+          <div class="segmented" id="gridOptions" role="group" aria-label="图纸规格">
+            <button class="selected" data-grid="auto" type="button"><strong>智能</strong><small>推荐</small></button>
+            <button data-grid="52" type="button"><strong>52</strong><small>格</small></button>
+            <button data-grid="78" type="button"><strong>78</strong><small>格</small></button>
+            <button data-grid="104" type="button"><strong>104</strong><small>格</small></button>
+            <button data-grid="156" type="button"><strong>156</strong><small>格</small></button>
+          </div>
+        </div>
+        <div class="range-row">
+          <label for="colorsRange"><b>最大颜色数</b><small id="colorsValue">12 色</small></label>
+          <input id="colorsRange" type="range" min="4" max="26" value="12" />
+        </div>
+        <div class="switch-row">
+          <div><b>移除连通白底</b><small>不影响内部眼白与高光</small></div>
+          <label class="switch"><input id="removeWhite" type="checkbox" checked /><span></span></label>
+        </div>
+        <div class="switch-row">
+          <div><b>边缘清晰化</b><small>合并零散杂色，减少灰边</small></div>
+          <label class="switch"><input id="clearEdges" type="checkbox" checked /><span></span></label>
+        </div>
+        <div class="switch-row">
+          <div><b>附送 52 格省豆版</b><small>主图大于 52 格时自动生成</small></div>
+          <label class="switch"><input id="economy" type="checkbox" checked /><span></span></label>
+        </div>
+        <details class="advanced-settings">
+          <summary>更多设置</summary>
+          <label>图纸标题<input id="chartTitle" type="text" maxlength="60" placeholder="我的拼豆图纸" /></label>
+          <label>自定义格数<input id="customGrid" type="text" maxlength="9" placeholder="留空使用上方规格，例如 200×120" /></label>
+          <label>智能模式成品最大边<select id="maxCm"><option value="20.28">20.28 cm</option><option value="27.04">27.04 cm</option><option value="35" selected>35 cm</option><option value="40.6">40.6 cm</option></select></label>
+          <label>调色板<select id="palette"><option value="mard221">MARD 221 全色</option><option value="mard221_red_black">MARD 221 红黑限定</option></select></label>
+          <label>省豆版最大颜色数<select id="economyColors"><option value="6">6 色</option><option value="8" selected>8 色</option><option value="12">12 色</option><option value="16">16 色</option></select></label>
+        </details>
+        <button class="primary" id="generateButton" type="button" disabled>生成拼豆图纸</button>
+      </section>
+
+      <section class="result" id="result" hidden>
+        <div class="result-top">
+          <div><p class="eyebrow dark">03 · 已生成</p><h2>你的拼豆图纸</h2></div>
+          <button class="text-button" id="resetButton" type="button">重新调整</button>
+        </div>
+        <div class="progress" id="progress" aria-live="polite" hidden><span></span><p id="progressText">正在匹配 MARD 色号…</p></div>
+        <p id="limitWarning" role="status" hidden></p>
+        <div class="variant-picker" role="group" aria-label="选择预览图纸" hidden><button data-variant="primary">主图</button><button data-variant="economy">52 格省豆版</button></div>
+        <div class="pattern-frame">
+          <button class="pattern-thumbnail" id="openPatternViewer" type="button" aria-haspopup="dialog" aria-controls="imageViewer">
+            <span class="pattern-thumbnail-image"><img id="patternPreview" alt="拼豆施工图完整缩略图" /></span>
+            <span class="pattern-thumbnail-copy"><b>施工图完整预览</b><small>点按查看全屏高清图纸</small><i aria-hidden="true">↗</i></span>
+          </button>
+        </div>
+        <p class="pattern-hint">这里先看整体缩略图；点按后可全屏浏览、放大和下载高清施工图。</p>
+        <div class="metrics" id="metrics"></div>
+        <p class="detail-note" id="detailNote"></p>
+        <div class="actions">
+          <button class="primary" id="downloadPattern" type="button">下载高清施工图</button>
+          <button class="secondary" id="downloadList" type="button">下载用豆清单 CSV</button>
+          <button class="secondary" id="downloadEconomy" type="button" hidden>下载 52 格省豆版</button>
+        </div>
+        <section class="legend-wrap">
+          <div class="section-head small"><span>色</span><div><b>用豆清单</b><small>屏幕色仅供参考，请以实物色卡为准</small></div></div>
+          <div class="legend" id="legend"></div>
+        </section>
+      </section>
+      <footer>拼豆大师 · MARD 221 迷你拼豆施工图<br />图片仅在浏览器本机处理。首次生成需加载绘图引擎与中文字体。</footer>
+    </main>
+    <section class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-labelledby="imageViewerTitle" hidden>
+      <div class="image-viewer-bar">
+        <div><p class="eyebrow">拼豆大师</p><h2 id="imageViewerTitle">高清施工图</h2></div>
+        <div class="image-viewer-actions">
+          <button class="viewer-action" id="viewerZoom" type="button" aria-pressed="false">放大</button>
+          <button class="viewer-action" id="viewerDownload" type="button">下载</button>
+          <button class="viewer-close" id="closePatternViewer" type="button" aria-label="关闭高清施工图">×</button>
+        </div>
+      </div>
+      <div class="variant-picker" role="group" aria-label="切换高清图纸" hidden><button data-variant="primary">主图</button><button data-variant="economy">52 格省豆版</button></div>
+      <div class="image-viewer-canvas" id="imageViewerCanvas">
+        <img id="viewerImage" alt="拼豆施工图高清图片" />
+      </div>
+      <p class="image-viewer-tip">双指缩放或点击“放大”查看格内色号</p>
+    </section>
+    <script src="./app.js"></script>
+  </body>
+</html>
